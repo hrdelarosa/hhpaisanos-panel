@@ -4,6 +4,12 @@ import { ConfigModule } from '@nestjs/config';
 import authConfig from './config/auth.config';
 import { DatabaseModule } from './database/database.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { AttentionConceptsModule } from './modules/attention-concepts/attention-concepts.module';
+import { AttentionModulesModule } from './modules/attention-modules/attention-modules.module';
+import { AttentionReportsModule } from './modules/attention-reports/attention-reports.module';
+import { ObserverAssignmentsModule } from './modules/observer-assignments/observer-assignments.module';
+import { ObserversModule } from './modules/observers/observers.module';
+import { OperationsModule } from './modules/operations/operations.module';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
 
@@ -23,6 +29,12 @@ import { APP_GUARD } from '@nestjs/core';
     ]),
     DatabaseModule,
     AuthModule,
+    OperationsModule,
+    AttentionModulesModule,
+    ObserversModule,
+    ObserverAssignmentsModule,
+    AttentionConceptsModule,
+    AttentionReportsModule,
   ],
   providers: [
     {

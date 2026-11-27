@@ -1,3 +1,14 @@
+export * from './access';
+export * from './attentions';
+export * from './operations';
+
+export interface PaginatedResponse<T> {
+  items: T[];
+  page: number;
+  limit: number;
+  total: number;
+}
+
 export interface AuthenticatedUserResponse {
   id: string;
   username: string;

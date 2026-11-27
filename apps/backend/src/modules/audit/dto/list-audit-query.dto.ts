@@ -3,8 +3,9 @@ import { Transform } from 'class-transformer';
 import { IsDate, IsIn, IsOptional, IsUUID } from 'class-validator';
 import { AuditAction } from '../constants/audit-actions';
 import { AuditEntityType } from '../constants/audit-entity-types';
+import { PageQueryDto } from '../../../common/dto/page-query.dto';
 
-export class ListAuditQueryDto {
+export class ListAuditQueryDto extends PageQueryDto {
   @IsOptional()
   @IsIn(Object.values(AuditAction))
   @ApiPropertyOptional({

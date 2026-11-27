@@ -49,7 +49,7 @@ export class CreateUserDto {
     writeOnly: true,
   })
   @IsNotEmpty()
-  @MinLength(8)
+  @MinLength(15)
   @MaxLength(128)
   password!: string;
 }

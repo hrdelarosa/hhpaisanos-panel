@@ -1,8 +1,18 @@
+import type { PaginatedResponse } from '@hhpaisanos/shared';
+import type { DatabaseExecutor } from '../../../database/types/database.types';
+import type { ListUsersQueryDto } from '../dto/list-users-query.dto';
 import type { UserModel, UserWithPasswordModel } from '../models/user.model';
-import type { CreateUserInput } from '../types/users.types';
+import type { CreateUserInput, UpdateUserInput } from '../types/users.types';
 
 export abstract class UsersRepository {
-  abstract findById(id: string): Promise<UserModel | null>;
+  abstract findAll(
+    query: ListUsersQueryDto,
+  ): Promise<PaginatedResponse<UserModel>>;
+
+  abstract findById(
+    id: string,
+    db?: DatabaseExecutor,
+  ): Promise<UserModel | null>;
 
   abstract findByUsername(username: string): Promise<UserModel | null>;
 
@@ -14,5 +24,26 @@ export abstract class UsersRepository {
     id: string,
   ): Promise<UserWithPasswordModel | null>;
 
-  abstract create(input: CreateUserInput): Promise<UserModel>;
+  abstract create(
+    input: CreateUserInput,
+    db?: DatabaseExecutor,
+  ): Promise<UserModel>;
+
+  abstract update(
+    id: string,
+    input: UpdateUserInput,
+    db: DatabaseExecutor,
+  ): Promise<UserModel>;
+
+  abstract hasOtherActiveUser(
+    id: string,
+    db: DatabaseExecutor,
+  ): Promise<boolean>;
+
+  abstract revokeSessions(
+    userId: string,
+    actorId: string,
+    reason: 'USER_DEACTIVATED' | 'PASSWORD_CHANGED',
+    db: DatabaseExecutor,
+  ): Promise<number>;
 }

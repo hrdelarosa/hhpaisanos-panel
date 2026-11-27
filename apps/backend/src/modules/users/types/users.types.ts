@@ -6,8 +6,4 @@ export interface CreateUserInput {
   isActive: boolean;
 }
 
-export interface ProvisionUserInput {
-  username: string;
-  fullName: string;
-  password: string;
-}
+export type UpdateUserInput = Partial<Omit<CreateUserInput, 'id'>>;
