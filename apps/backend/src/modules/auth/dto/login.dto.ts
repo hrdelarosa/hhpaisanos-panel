@@ -27,10 +27,12 @@ export class LoginDto {
 
   @IsString()
   @ApiProperty({
+    minLength: 8,
     maxLength: 128,
     writeOnly: true,
   })
   @IsNotEmpty()
+  @MinLength(8)
   @MaxLength(128)
   password!: string;
 }

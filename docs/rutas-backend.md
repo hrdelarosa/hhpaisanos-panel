@@ -14,7 +14,7 @@ Los [contratos de respuesta de TypeScript](../packages/shared/src/index.ts) est�
 
 | Método | Ruta | Acceso | Respuesta |
 | --- | --- | --- | --- |
-| `GET` | `/api/health` | Público | `200` con `status: "ok"`, `service`, `version` y `timestamp`. |
+| `GET` | `/api/health` | Público | `200` con `status: "ok"`, `service: "HH Paisanos Panel Backend"`, `version` y `timestamp`. |
 | `GET` | `/docs` | Público fuera de producción | Interfaz de Swagger. |
 | `GET` | `/docs-json` | Público fuera de producción | Especificación OpenAPI en JSON. |
 | `GET` | `/docs-yaml` | Público fuera de producción | Especificación OpenAPI en YAML. |
@@ -29,7 +29,7 @@ Los [contratos de respuesta de TypeScript](../packages/shared/src/index.ts) est�
 | `POST` | `/api/auth/logout-all` | Sesión | — | `204`. Revoca todas las sesiones de la cuenta y limpia la cookie. |
 | `POST` | `/api/auth/change-password` | Sesión | `currentPassword`, `newPassword` | `204`. Cambia la contraseña, revoca todas las sesiones de la cuenta y limpia la cookie. |
 
-`username` admite de 3 a 50 caracteres, con letras minúsculas, números, puntos, guiones y guiones bajos tras la normalización. En el inicio de sesión y para `currentPassword` se aceptan de 1 a 128 caracteres. `newPassword` debe tener de 15 a 128 caracteres y ser distinta de la actual.
+`username` admite de 3 a 50 caracteres, con letras minúsculas, números, puntos, guiones y guiones bajos tras la normalización. El inicio de sesión acepta contraseñas de 8 a 128 caracteres. `currentPassword` admite de 1 a 128 caracteres. `newPassword` debe tener de 15 a 128 caracteres y ser distinta de la actual.
 
 ## Sesiones
 

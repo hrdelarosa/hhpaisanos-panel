@@ -1,3 +1,5 @@
+import { validateSync } from 'class-validator';
+import { LoginDto } from '../../modules/auth/dto/login.dto';
 import { UsersService } from '../../modules/users/users.service';
 import { normalizeUsername } from '../../common/utils/normalize-username.util';
 
@@ -18,6 +20,13 @@ export async function seedInitialUser(
   if (existingUser) {
     console.log('Initial user already exists');
     return;
+  }
+
+  const credentials = Object.assign(new LoginDto(), { username, password });
+  if (validateSync(credentials).length > 0) {
+    throw new Error(
+      'Initial user credentials must meet the login requirements',
+    );
   }
 
   await usersService.create({
