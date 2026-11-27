@@ -27,6 +27,7 @@
     "db:provision-user": "nest build && node dist/src/database/seeds/provision-user.js"
   },
   "dependencies": {
+    "@hhpaisanos/shared": "workspace:*",
     "@libsql/client": "^0.18.0",
     "@nestjs/common": "^11.0.1",
     "@nestjs/config": "^12.1.1",

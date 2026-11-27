@@ -177,6 +177,9 @@ importers:
 
   apps/backend:
     dependencies:
+      '@hhpaisanos/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
       '@libsql/client':
         specifier: ^0.18.0
         version: 0.18.0
@@ -313,6 +316,12 @@ importers:
       typescript-eslint:
         specifier: ^8.20.0
         version: 8.74.0(eslint@9.39.5(supports-color@8.1.1))(supports-color@8.1.1)(typescript@5.9.3)
+
+  packages/shared:
+    devDependencies:
+      typescript:
+        specifier: ^5.7.3
+        version: 5.9.3
 
 packages:
 

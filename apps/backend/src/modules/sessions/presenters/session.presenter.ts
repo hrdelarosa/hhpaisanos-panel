@@ -1,9 +1,10 @@
+import type { SessionResponse } from '@hhpaisanos/shared';
 import type { SessionModel } from '../models/session.model';
 
 export function toSessionResponse(
   session: SessionModel,
   currentSessionId: string,
-) {
+): SessionResponse {
   return {
     id: session.id,
     createdAt: session.createdAt.toISOString(),
