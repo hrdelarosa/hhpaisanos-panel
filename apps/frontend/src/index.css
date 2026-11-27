@@ -19,6 +19,13 @@
   --border: #dde3dc;
   --input: #6e7b74;
   --ring: #183f36;
+  --sidebar: #eef3ef;
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-accent: #dcebe2;
+  --sidebar-accent-foreground: var(--secondary-foreground);
+  --sidebar-border: #d5e1d8;
+  --sidebar-ring: var(--ring);
 }
 
 @theme inline {
@@ -42,6 +49,13 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
   --color-brand-accent: #a48642;
   --color-success: #23744b;
 }

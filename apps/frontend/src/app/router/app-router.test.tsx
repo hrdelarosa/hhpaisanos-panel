@@ -31,6 +31,14 @@ it("redirige al destino original si la sesión ya está iniciada", () => {
   expect(renderRoute("/login?returnTo=%2Fusers", user).redirectTo).toBe("/users");
 });
 
+it("distingue la sección activa de la página actual en el detalle de usuario", () => {
+  const { html } = renderRoute("/users/new", user);
+  expect(html).toContain('aria-current="location"');
+  expect(html).toMatch(/aria-current="page"[^>]*>Nuevo usuario/);
+  expect(html).toContain('aria-controls="panel-sidebar"');
+  expect(html).toContain('href="#contenido"');
+});
+
 it.each([
   ["/", "Te damos la bienvenida"],
   ["/users", "Nuevo usuario"],
