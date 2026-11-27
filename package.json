@@ -3,11 +3,16 @@
   "private": true,
   "packageManager": "pnpm@12.21.0",
   "scripts": {
+    "dev": "vp run --parallel -F frontend -F backend dev",
+    "dev:frontend": "vp run frontend#dev",
     "dev:backend": "pnpm --filter backend start:dev",
     "build": "pnpm -r --if-present build",
     "test:e2e": "pnpm --filter backend test:e2e",
     "db:generate": "pnpm --filter backend db:generate",
     "db:migrate": "pnpm --filter backend db:migrate",
     "db:seed": "pnpm --filter backend db:seed"
+  },
+  "devDependencies": {
+    "vite-plus": "catalog:"
   }
 }

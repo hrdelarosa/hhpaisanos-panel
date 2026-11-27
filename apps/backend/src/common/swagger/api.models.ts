@@ -1,8 +1,9 @@
+import type { HealthResponse as HealthResponseContract } from '@hhpaisanos/shared';
 import { ApiProperty } from '@nestjs/swagger';
 
 export const HEALTH_SERVICE_NAME = 'HH Paisanos Panel Backend';
 
-export class HealthResponse {
+export class HealthResponse implements HealthResponseContract {
   @ApiProperty({ example: 'ok' }) status!: string;
   @ApiProperty({ example: HEALTH_SERVICE_NAME }) service!: string;
   @ApiProperty({ example: '1.0.0' }) version!: string;

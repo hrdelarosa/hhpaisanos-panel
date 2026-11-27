@@ -1,22 +1,26 @@
 # HH Paisanos Panel
 
-Monorepo con pnpm. El backend de NestJS está en `apps/backend`. El workspace detecta aplicaciones en `apps/*` y paquetes compartidos en `packages/*`.
+Monorepo con pnpm y Vite+. El backend de NestJS está en `apps/backend` y el frontend de React está en `apps/frontend`.
 
-El paquete `@hhpaisanos/shared` vive en `packages/shared` y exporta los contratos de respuesta de la API. Cuando se agregue el frontend, puede declarar el mismo paquete como dependencia con `"@hhpaisanos/shared": "workspace:*"`.
+Ambas aplicaciones consumen los contratos de la API de `@hhpaisanos/shared`, ubicado en `packages/shared`.
 
 ## Desarrollo
 
-Usa Node.js 24 y pnpm 12.21.0. Desde la raíz, instala las dependencias y copia `apps/backend/.env.example` a `apps/backend/.env` si todavía no tienes ese archivo.
+Usa Node.js 24 y pnpm 12.21.0. Desde la raíz, instala las dependencias con Vite+ y copia `apps/backend/.env.example` a `apps/backend/.env` si todavía no tienes ese archivo.
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm db:migrate
-pnpm dev:backend
+vp install --frozen-lockfile
+vp run db:migrate
+vp run dev
 ```
+
+El frontend se abre en `http://localhost:5173` y su proxy envía `/api` al backend en `http://localhost:3000`. Usa `vp run dev:frontend` o `vp run dev:backend` para ejecutar cada aplicación por separado.
+
+Si el backend local escucha en otro puerto, define `API_PROXY_TARGET` en `apps/frontend/.env`. Si la API se sirve en otro origen del mismo sitio, define `VITE_API_URL` antes de compilar y ajusta `FRONTEND_ORIGIN` en el backend al origen del frontend.
 
 La configuración de ejemplo usa una base local en `apps/backend/local.db`. Si configuras una base remota, define también `DATABASE_AUTH_TOKEN`.
 
-Para cargar el catálogo inicial ejecuta `pnpm db:seed`. Configura las variables `INITIAL_USER_*` en `apps/backend/.env` y ejecuta `pnpm --filter backend db:provision-user` para crear la primera cuenta.
+Para cargar el catálogo inicial ejecuta `vp run db:seed`. Configura las variables `INITIAL_USER_*` en `apps/backend/.env` y ejecuta `vp run backend#db:provision-user` para crear la primera cuenta.
 
 ## API
 
@@ -38,9 +42,11 @@ Un operativo empieza en borrador, admite captura de atenciones cuando está acti
 ## Verificación y arranque
 
 ```sh
-pnpm build
-pnpm test:e2e
-pnpm --filter backend start:prod
+vp run build
+vp run frontend#check
+vp run frontend#test
+vp run test:e2e
+vp run backend#start:prod
 ```
 
-Puedes ejecutar los demás scripts del backend desde la raíz con `pnpm --filter backend <script>`.
+Puedes ejecutar los demás scripts del backend desde la raíz con `vp run backend#<script>`.

@@ -2,6 +2,13 @@ export * from './access';
 export * from './attentions';
 export * from './operations';
 
+export interface HealthResponse {
+  status: string;
+  service: string;
+  version: string;
+  timestamp: string;
+}
+
 export interface PaginatedResponse<T> {
   items: T[];
   page: number;
