@@ -1,0 +1,9 @@
+import type { AuthenticatedUserModel } from '../models/authenticated-user.model';
+
+export function toAuthenticatedUserResponse(user: AuthenticatedUserModel) {
+  return {
+    id: user.userId,
+    username: user.username,
+    fullName: user.fullName,
+  };
+}

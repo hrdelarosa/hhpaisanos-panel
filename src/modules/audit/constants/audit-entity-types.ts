@@ -1,0 +1,14 @@
+export const AuditEntityType = {
+  AUTH: 'AUTH',
+  USER: 'USER',
+  SESSION: 'SESSION',
+  OPERATION: 'OPERATION',
+  ATTENTION_MODULE: 'ATTENTION_MODULE',
+  OBSERVER: 'OBSERVER',
+  OBSERVER_ASSIGNMENT: 'OBSERVER_ASSIGNMENT',
+  ATTENTION_CONCEPT: 'ATTENTION_CONCEPT',
+  ATTENTION_REPORT: 'ATTENTION_REPORT',
+} as const;
+
+export type AuditEntityType =
+  (typeof AuditEntityType)[keyof typeof AuditEntityType];
