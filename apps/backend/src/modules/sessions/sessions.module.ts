@@ -1,12 +1,12 @@
 import { Module } from '@nestjs/common';
 import { SessionsService } from './sessions.service';
 import { SessionsController } from './sessions.controller';
-import { AuditService } from '../audit/audit.service';
+import { AuditModule } from '../audit/audit.module';
 import { SessionsRepository } from './repositories/sessions.repository';
 import { DrizzleSessionsRepository } from './repositories/drizzle-sessions.repository';
 
 @Module({
-  imports: [AuditService],
+  imports: [AuditModule],
   controllers: [SessionsController],
   providers: [
     SessionsService,

@@ -4,24 +4,23 @@ import { normalizeUsername } from '../../common/utils/normalize-username.util';
 export async function seedInitialUser(
   usersService: UsersService,
 ): Promise<void> {
-  const username = process.env.INITIAL_USER_USERNAME?.trim();
+  const rawUsername = process.env.INITIAL_USER_USERNAME?.trim();
   const fullName = process.env.INITIAL_USER_FULL_NAME?.trim();
   const password = process.env.INITIAL_USER_PASSWORD;
 
-  if (!username || !fullName || !password) {
+  if (!rawUsername || !fullName || !password) {
     throw new Error('Initial user credentials are required');
   }
 
-  const existingUser = await usersService.findByUsername(
-    normalizeUsername(username),
-  );
+  const username = normalizeUsername(rawUsername);
+  const existingUser = await usersService.findByUsername(username);
 
   if (existingUser) {
     console.log('Initial user already exists');
     return;
   }
 
-  await usersService.provision({
+  await usersService.create({
     username,
     fullName,
     password,
