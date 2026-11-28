@@ -1,16 +1,23 @@
 import { queryOptions } from "@tanstack/react-query";
-import { getAuditLog, listAudit } from "../api/audit.api";
+import { getAuditLog, getAuditLogs } from "../api/audit.api";
+import type { AuditListParams } from "../types/audit.types";
 
-export function auditQueryOptions(filters: Parameters<typeof listAudit>[0]) {
-  return queryOptions({
-    queryKey: ["audit", "list", filters],
-    queryFn: ({ signal }) => listAudit(filters, signal),
+export const auditQueryKeys = {
+  all: ["audit"] as const,
+  list: (params: AuditListParams) => ["audit", "list", params] as const,
+  detail: (id: string) => ["audit", "detail", id] as const,
+};
+
+export const auditListQueryOptions = (params: AuditListParams) =>
+  queryOptions({
+    queryKey: auditQueryKeys.list(params),
+    queryFn: ({ signal }) => getAuditLogs(params, signal),
+    staleTime: 30_000,
   });
-}
 
-export function auditLogQueryOptions(id: string) {
-  return queryOptions({
-    queryKey: ["audit", "detail", id],
+export const auditDetailQueryOptions = (id: string) =>
+  queryOptions({
+    queryKey: auditQueryKeys.detail(id),
     queryFn: ({ signal }) => getAuditLog(id, signal),
+    staleTime: 30_000,
   });
-}

@@ -1,14 +1,18 @@
-import type { AuditLogResponse, PaginatedResponse } from "@hhpaisanos/shared";
 import { apiRequest } from "@/lib/api/api-client";
-import { queryString } from "@/lib/list-params";
-import type { readAuditParams } from "../queries/audit-search-params";
+import type { AuditListParams, AuditLog, AuditLogs } from "../types/audit.types";
 
-export function listAudit(filters: ReturnType<typeof readAuditParams>, signal?: AbortSignal) {
-  return apiRequest<PaginatedResponse<AuditLogResponse>>(`/audit?${queryString(filters)}`, {
-    signal,
+export async function getAuditLogs(
+  params: AuditListParams,
+  signal?: AbortSignal,
+): Promise<AuditLogs> {
+  const searchParams = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== "") searchParams.set(key, String(value));
   });
+
+  return apiRequest<AuditLogs>(`/audit?${searchParams.toString()}`, { signal });
 }
 
-export function getAuditLog(id: string, signal?: AbortSignal) {
-  return apiRequest<AuditLogResponse>(`/audit/${encodeURIComponent(id)}`, { signal });
+export function getAuditLog(id: string, signal?: AbortSignal): Promise<AuditLog> {
+  return apiRequest<AuditLog>(`/audit/${encodeURIComponent(id)}`, { signal });
 }

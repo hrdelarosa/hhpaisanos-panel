@@ -1,78 +1,114 @@
-import { useQuery } from "@tanstack/react-query";
-import { Link, useSearchParams } from "wouter";
+import { EyeIcon } from "lucide-react";
+
+import { DataTable, type DataTableColumn } from "@/components/data-table";
+import PageHeader from "@/components/page-header";
 import { PagePagination } from "@/components/page-pagination";
-import { QueryFeedback } from "@/components/query-feedback";
-import { formatDate } from "@/lib/format-date";
-import { queryString } from "@/lib/list-params";
+import { Button } from "@/components/ui/button";
+import { formatDate } from "@/lib/formatters";
+import { AuditDetails } from "../components/AuditDetails";
 import { AuditFilters } from "../components/AuditFilters";
-import { auditActions, auditEntities } from "../constants/audit.constants";
-import { auditQueryOptions } from "../queries/audit-query-options";
-import { readAuditParams } from "../queries/audit-search-params";
+import { auditActionLabels, auditEntityLabels } from "../constants/audit.constants";
+import { useAuditPage } from "../hooks/useAuditPage";
+import type { AuditLog } from "../types/audit.types";
+
+const columns: DataTableColumn<AuditLog>[] = [
+  {
+    key: "createdAt",
+    header: "Fecha",
+    skeletonClassName: "w-32",
+    render: (item) => formatDate(item.createdAt),
+  },
+  {
+    key: "action",
+    header: "Acción",
+    skeletonClassName: "w-40",
+    render: (item) => auditActionLabels[item.action] ?? item.action,
+  },
+  {
+    key: "entityType",
+    header: "Entidad",
+    skeletonClassName: "w-28",
+    render: (item) => auditEntityLabels[item.entityType] ?? item.entityType,
+  },
+  {
+    key: "actor",
+    header: "Actor",
+    skeletonClassName: "w-40",
+    render: (item) => item.actor?.fullName ?? "Sistema / anónimo",
+  },
+];
 
 export function AuditPage() {
-  const [params, setParams] = useSearchParams();
-  const filters = readAuditParams(params);
-  const query = useQuery(auditQueryOptions(filters));
-  const returnQuery = queryString(filters);
+  const {
+    auditQuery,
+    detailsId,
+    hasFilters,
+    limit,
+    meta,
+    pageSizes,
+    setPageSize,
+    goToPreviousPage,
+    goToNextPage,
+    openDetails,
+    closeDetails,
+  } = useAuditPage();
 
   return (
     <>
-      <div>
-        <h1 className="text-3xl font-semibold tracking-tight">Auditoría</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Consulta los accesos y cambios del sistema.
-        </p>
-      </div>
-      <AuditFilters params={params} limit={filters.limit} apply={(search) => setParams(search)} />
-      <QueryFeedback
-        pending={query.isPending}
-        error={query.error}
-        retry={() => void query.refetch()}
+      <PageHeader
+        title="Auditoría"
+        description="Consulta la trazabilidad de accesos y cambios sensibles del sistema."
       />
-      {query.data && (
-        <>
-          {query.data.items.length === 0 ? (
-            <p className="text-muted-foreground">No se encontraron eventos.</p>
-          ) : (
-            <div className="overflow-x-auto rounded-xl border border-border bg-card">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-muted">
-                  <tr>
-                    {["Fecha", "Acción", "Entidad", "Usuario"].map((label) => (
-                      <th key={label} scope="col" className="px-4 py-3">
-                        {label}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {query.data.items.map((log) => (
-                    <tr key={log.id} className="border-t border-border">
-                      <td className="px-4 py-3 whitespace-nowrap">{formatDate(log.createdAt)}</td>
-                      <td className="px-4 py-3">
-                        <Link
-                          href={`/audit/${log.id}?${returnQuery}`}
-                          className="font-semibold text-primary underline"
-                        >
-                          {auditActions[log.action] ?? log.action}
-                        </Link>
-                      </td>
-                      <td className="px-4 py-3">
-                        {auditEntities[log.entityType] ?? log.entityType}
-                      </td>
-                      <td className="px-4 py-3 text-xs">{log.userId ?? "—"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-          <PagePagination
-            {...query.data}
-            changePage={(page) => setParams(queryString({ ...filters, page }))}
-          />
-        </>
-      )}
+
+      <AuditFilters />
+
+      <DataTable
+        ariaLabel="Registros de auditoría"
+        columns={columns}
+        data={auditQuery.data?.items}
+        isPending={auditQuery.isPending}
+        isError={auditQuery.isError}
+        isSuccess={auditQuery.isSuccess}
+        onRetry={() => auditQuery.refetch()}
+        getRowKey={(item) => item.id}
+        emptyMessage={
+          hasFilters
+            ? "No hay eventos que coincidan con los filtros."
+            : "No hay eventos de auditoría."
+        }
+        errorMessage="No fue posible cargar la auditoría."
+        skeletonRows={Math.min(limit, 10)}
+        renderActions={(item) => (
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={`Ver detalle de ${auditActionLabels[item.action] ?? item.action}`}
+            onClick={() => openDetails(item.id)}
+          >
+            <EyeIcon aria-hidden="true" />
+          </Button>
+        )}
+      />
+
+      <PagePagination
+        text="eventos"
+        meta={meta}
+        limit={limit}
+        pageSizes={pageSizes}
+        onValueChange={setPageSize}
+        onPreviousClick={goToPreviousPage}
+        onNextClick={goToNextPage}
+      />
+
+      {detailsId ? (
+        <AuditDetails
+          auditId={detailsId}
+          open
+          onOpenChange={(open) => {
+            if (!open) closeDetails();
+          }}
+        />
+      ) : null}
     </>
   );
 }

@@ -1,45 +1,77 @@
-import type { PaginatedResponse, UserResponse } from "@hhpaisanos/shared";
-import { apiRequest } from "@/lib/api/api-client";
-import { queryString } from "@/lib/list-params";
+import type {
+  ChangeUserPasswordRequest,
+  ChangeUserStatusRequest,
+  CreateUserRequest,
+  UpdateUserRequest,
+  UserResponse,
+  UsersResponse,
+} from '@hhpaisanos/shared'
+import { apiRequest } from '@/lib/api/api-client'
 
-export interface UserProfile {
-  username: string;
-  fullName: string;
-}
-export interface UsersFilters {
-  page: number;
-  limit: number;
-  search?: string;
-  isActive?: boolean;
-}
-
-export function listUsers(filters: UsersFilters, signal?: AbortSignal) {
-  return apiRequest<PaginatedResponse<UserResponse>>(`/users?${queryString({ ...filters })}`, {
-    signal,
-  });
-}
-
-export function getUser(id: string, signal?: AbortSignal) {
-  return apiRequest<UserResponse>(`/users/${encodeURIComponent(id)}`, { signal });
+export function getUsers({
+  page,
+  limit,
+}: {
+  page: number
+  limit: number
+}): Promise<UsersResponse> {
+  return apiRequest<UsersResponse>(`/users?page=${page}&limit=${limit}`)
 }
 
-export function createUser(input: UserProfile & { password: string }) {
-  return apiRequest<UserResponse>("/users", { method: "POST", body: input });
+export function getUserById({
+  id,
+}: {
+  id: string
+}): Promise<UserResponse> {
+  return apiRequest<UserResponse>(`/users/${id}`)
 }
 
-function patchUser(id: string, suffix: "" | "/status" | "/password", body: object) {
-  return apiRequest<UserResponse>(`/users/${encodeURIComponent(id)}${suffix}`, {
-    method: "PATCH",
-    body,
-  });
+export function createUser({
+  input,
+}: {
+  input: CreateUserRequest
+}): Promise<UserResponse> {
+  return apiRequest<UserResponse>('/users', {
+    method: 'POST',
+    body: input,
+  })
 }
 
-export function updateUser(id: string, input: UserProfile) {
-  return patchUser(id, "", input);
+export function updateUser({
+  id,
+  input,
+}: {
+  id: string
+  input: UpdateUserRequest
+}): Promise<UserResponse> {
+  return apiRequest<UserResponse>(`/users/${id}`, {
+    method: 'PATCH',
+    body: input,
+  })
 }
-export function changeUserStatus(id: string, isActive: boolean) {
-  return patchUser(id, "/status", { isActive });
+
+export function updateUserStatus({
+  id,
+  input,
+}: {
+  id: string
+  input: ChangeUserStatusRequest
+}): Promise<UserResponse> {
+  return apiRequest<UserResponse>(`/users/${id}/status`, {
+    method: 'PATCH',
+    body: input,
+  })
 }
-export function resetUserPassword(id: string, password: string) {
-  return patchUser(id, "/password", { password });
+
+export function changeUserPassword({
+  id,
+  input,
+}: {
+  id: string
+  input: ChangeUserPasswordRequest
+}): Promise<UserResponse> {
+  return apiRequest<UserResponse>(`/users/${id}/password`, {
+    method: 'PATCH',
+    body: input,
+  })
 }

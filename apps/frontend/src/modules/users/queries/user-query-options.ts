@@ -1,22 +1,17 @@
-import { queryOptions } from "@tanstack/react-query";
-import { getUser, listUsers, type UsersFilters } from "../api/users.api";
+import { queryOptions } from '@tanstack/react-query'
+import { getUserById, getUsers } from '../api/users.api'
+import { userQueryKeys } from './user-query-keys'
 
-export const userQueryKeys = {
-  all: ["users"] as const,
-  lists: ["users", "list"] as const,
-  detail: (id: string) => ["users", "detail", id] as const,
-};
+export const userQueryOptions = (params: { page: number; limit: number }) =>
+  queryOptions({
+    queryKey: userQueryKeys.list(params),
+    queryFn: () => getUsers(params),
+    staleTime: 5 * 60 * 1000,
+  })
 
-export function usersQueryOptions(filters: UsersFilters) {
-  return queryOptions({
-    queryKey: [...userQueryKeys.lists, filters],
-    queryFn: ({ signal }) => listUsers(filters, signal),
-  });
-}
-
-export function userQueryOptions(id: string) {
-  return queryOptions({
+export const userDetailQueryOptions = (id: string) =>
+  queryOptions({
     queryKey: userQueryKeys.detail(id),
-    queryFn: ({ signal }) => getUser(id, signal),
-  });
-}
+    queryFn: () => getUserById({ id }),
+    staleTime: 5 * 60 * 1000,
+  })

@@ -3,6 +3,7 @@ import { Redirect, useLocation, useSearch } from "wouter";
 import { QueryFeedback } from "@/components/query-feedback";
 import { useAuth } from "@/modules/auth";
 import { AppLayout } from "../layouts/AppLayout";
+import { routes } from "./routes";
 
 export function ProtectedRoute({ children }: PropsWithChildren) {
   const auth = useAuth();
@@ -24,7 +25,7 @@ export function ProtectedRoute({ children }: PropsWithChildren) {
 
   if (!auth.data) {
     const path = pathname + (search ? `?${search}` : "");
-    return <Redirect to={`/login?returnTo=${encodeURIComponent(path)}`} replace />;
+    return <Redirect to={`${routes.auth.login}?returnTo=${encodeURIComponent(path)}`} replace />;
   }
-  return <AppLayout user={auth.data}>{children}</AppLayout>;
+  return <AppLayout>{children}</AppLayout>;
 }

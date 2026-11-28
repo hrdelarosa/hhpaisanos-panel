@@ -1,10 +1,12 @@
-export const auditActions: Record<string, string> = {
-  LOGIN: "Inicio de sesión",
+import { AUDIT_ACTIONS, AUDIT_ENTITY_TYPES } from "@hhpaisanos/shared";
+
+export const auditActionLabels: Record<string, string> = {
+  LOGIN: "Inicio de sesión correcto",
   LOGIN_FAILED: "Inicio de sesión fallido",
   LOGOUT: "Cierre de sesión",
   LOGOUT_ALL: "Cierre de todas las sesiones",
-  PASSWORD_CHANGED: "Cambio de contraseña",
   SESSION_REVOKED: "Sesión revocada",
+  PASSWORD_CHANGED: "Cambio de contraseña",
   USER_CREATED: "Usuario creado",
   USER_UPDATED: "Usuario actualizado",
   USER_ACTIVATED: "Usuario activado",
@@ -25,10 +27,11 @@ export const auditActions: Record<string, string> = {
   REPORT_UPDATED: "Reporte actualizado",
   REPORT_DELETED: "Reporte eliminado",
 };
-export const auditEntities: Record<string, string> = {
+
+export const auditEntityLabels: Record<string, string> = {
   AUTH: "Autenticación",
-  USER: "Usuario",
   SESSION: "Sesión",
+  USER: "Usuario",
   OPERATION: "Operativo",
   ATTENTION_MODULE: "Módulo de atención",
   OBSERVER: "Observador",
@@ -36,3 +39,21 @@ export const auditEntities: Record<string, string> = {
   ATTENTION_CONCEPT: "Concepto de atención",
   ATTENTION_REPORT: "Reporte de atención",
 };
+
+export const auditActionItems = [
+  { value: "", label: "Todas las acciones" },
+  ...AUDIT_ACTIONS.map((value) => ({
+    value,
+    label: auditActionLabels[value] ?? value,
+  })),
+];
+
+export const auditEntityItems = [
+  { value: "", label: "Todas las entidades" },
+  ...AUDIT_ENTITY_TYPES.map((value) => ({
+    value,
+    label: auditEntityLabels[value] ?? value,
+  })),
+];
+
+export const auditPageSizes = [10, 20, 25, 30] as const;

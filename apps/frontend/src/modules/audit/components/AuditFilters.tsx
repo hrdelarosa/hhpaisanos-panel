@@ -1,133 +1,182 @@
-import { useState } from "react";
-import { Link } from "wouter";
+import { ListFilterIcon, SearchIcon } from "lucide-react";
+import { parseISO } from "date-fns";
+
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { queryString } from "@/lib/list-params";
-import { auditActions, auditEntities } from "../constants/audit.constants";
-import { auditDateForInput, auditFilters } from "../queries/audit-search-params";
+import { DatePicker } from "@/components/ui/date-picker";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import { Kbd } from "@/components/ui/kbd";
+import {
+  Popover,
+  PopoverContent,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
+import { auditActionItems, auditEntityItems } from "../constants/audit.constants";
+import { useAuditFilters } from "../hooks/useAuditFilters";
 
-const selectClass = "h-9 min-w-0 rounded-md border border-input bg-card px-2";
+export function AuditFilters() {
+  const {
+    filters,
+    entityInputRef,
+    activeFilterCount,
+    updateEntityId,
+    updateFilter,
+    updateDateFilter,
+    clearFilters,
+  } = useAuditFilters();
 
-export function AuditFilters({
-  params,
-  limit,
-  apply,
-}: {
-  params: URLSearchParams;
-  limit: number;
-  apply: (search: string) => void;
-}) {
-  const [error, setError] = useState("");
-  const valuesKey = auditFilters.map((key) => params.get(key) ?? "").join("|");
   return (
-    <form
-      key={valuesKey}
-      className="grid gap-4 rounded-xl border border-border bg-card p-5 sm:grid-cols-2 lg:grid-cols-3"
-      onSubmit={(event) => {
-        event.preventDefault();
-        const data = new FormData(event.currentTarget);
-        const values: Record<string, string | number> = { limit };
-        for (const key of auditFilters) {
-          const value = String(data.get(key) ?? "").trim();
-          if (!value) continue;
-          if (key === "createdFrom" || key === "createdTo") {
-            const date = new Date(value);
-            if (Number.isNaN(date.getTime())) {
-              setError("Introduce una fecha válida.");
-              return;
+    <section aria-label="Filtros de auditoría">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+        <Field className="max-w-md gap-1">
+          <FieldLabel htmlFor="audit-entity-search">Buscar por entidad</FieldLabel>
+          <InputGroup>
+            <InputGroupInput
+              ref={entityInputRef}
+              id="audit-entity-search"
+              value={filters.entityId ?? ""}
+              onChange={(event) => updateEntityId(event.target.value)}
+              placeholder="Identificador UUID"
+              type="search"
+              aria-label="Buscar auditoría por identificador de entidad"
+            />
+            <InputGroupAddon>
+              <SearchIcon className="text-muted-foreground" aria-hidden="true" />
+            </InputGroupAddon>
+            <InputGroupAddon align="inline-end">
+              <Kbd>Ctrl + K</Kbd>
+            </InputGroupAddon>
+          </InputGroup>
+        </Field>
+
+        <Popover>
+          <PopoverTrigger
+            render={
+              <Button variant="secondary">
+                <ListFilterIcon data-icon="inline-start" />
+                Filtros
+                {activeFilterCount > 0 ? (
+                  <Badge variant="secondary" className="ml-0.5 rounded-full px-1.5 tabular-nums">
+                    {activeFilterCount}
+                  </Badge>
+                ) : null}
+              </Button>
             }
-            const original = params.get(key);
-            values[key] =
-              original && auditDateForInput(original) === value ? original : date.toISOString();
-          } else {
-            values[key] = value;
-          }
-        }
-        if (
-          values.createdFrom &&
-          values.createdTo &&
-          new Date(values.createdFrom) > new Date(values.createdTo)
-        ) {
-          setError("La fecha final debe ser igual o posterior a la inicial.");
-          return;
-        }
-        setError("");
-        apply(queryString(values));
-      }}
-    >
-      <label className="grid gap-1 text-sm font-medium">
-        Acción
-        <select className={selectClass} name="action" defaultValue={params.get("action") ?? ""}>
-          <option value="">Todas</option>
-          {Object.entries(auditActions).map(([key, label]) => (
-            <option key={key} value={key}>
-              {label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="grid gap-1 text-sm font-medium">
-        Entidad
-        <select
-          className={selectClass}
-          name="entityType"
-          defaultValue={params.get("entityType") ?? ""}
-        >
-          <option value="">Todas</option>
-          {Object.entries(auditEntities).map(([key, label]) => (
-            <option key={key} value={key}>
-              {label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="grid gap-1 text-sm font-medium">
-        Desde{" "}
-        <Input
-          type="datetime-local"
-          step={1}
-          name="createdFrom"
-          defaultValue={auditDateForInput(params.get("createdFrom"))}
-        />
-      </label>
-      <label className="grid gap-1 text-sm font-medium">
-        Hasta{" "}
-        <Input
-          type="datetime-local"
-          step={1}
-          name="createdTo"
-          defaultValue={auditDateForInput(params.get("createdTo"))}
-        />
-      </label>
-      {Object.entries({
-        userId: "ID de usuario",
-        entityId: "ID de entidad",
-        sessionId: "ID de sesión",
-      }).map(([key, label]) => (
-        <label key={key} className="grid gap-1 text-sm font-medium">
-          {label}
-          <Input name={key} maxLength={36} defaultValue={params.get(key) ?? ""} />
-        </label>
-      ))}
-      <div className="flex flex-wrap items-center gap-3 sm:col-span-2 lg:col-span-3">
-        <Button variant="outline" type="submit">
-          Aplicar filtros
-        </Button>
-        {auditFilters.some((key) => params.has(key)) && (
-          <Link
-            href="/audit"
-            onClick={() => setError("")}
-            className="px-2 py-2 text-sm font-medium text-primary underline"
-          >
-            Limpiar
-          </Link>
-        )}
-        {error && (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
-        )}
+          />
+          <PopoverContent className="w-92 max-w-[calc(100vw-2rem)]" align="end">
+            <PopoverHeader className="flex-row items-center justify-between gap-2.5">
+              <div className="flex flex-col gap-0.5">
+                <PopoverTitle>Filtros</PopoverTitle>
+                <PopoverDescription>
+                  Refina los eventos por acción, entidad y periodo.
+                </PopoverDescription>
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={clearFilters}
+                disabled={activeFilterCount === 0}
+              >
+                Limpiar
+              </Button>
+            </PopoverHeader>
+
+            <Separator />
+
+            <FieldGroup className="gap-3">
+              <Field orientation="horizontal">
+                <FieldLabel htmlFor="audit-action-filter">Acción</FieldLabel>
+                <Select
+                  items={auditActionItems}
+                  value={filters.action ?? ""}
+                  onValueChange={(value) => updateFilter("action", value)}
+                >
+                  <SelectTrigger id="audit-action-filter" className="w-full max-w-66">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      <SelectLabel>Acciones</SelectLabel>
+                      {auditActionItems.map((action) => (
+                        <SelectItem key={action.value} value={action.value}>
+                          {action.label}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </Field>
+
+              <Field orientation="horizontal">
+                <FieldLabel htmlFor="audit-entity-filters">Entidad</FieldLabel>
+                <Select
+                  items={auditEntityItems}
+                  value={filters.entityType ?? ""}
+                  onValueChange={(value) => updateFilter("entityType", value)}
+                >
+                  <SelectTrigger id="audit-entity-filters" className="w-full max-w-66">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      <SelectLabel>Entidades</SelectLabel>
+                      {auditEntityItems.map((entity) => (
+                        <SelectItem key={entity.value} value={entity.value}>
+                          {entity.label}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </Field>
+
+              <Separator />
+
+              <Field orientation="horizontal">
+                <FieldLabel htmlFor="audit-created-from">Desde</FieldLabel>
+                <DatePicker
+                  id="audit-created-from"
+                  value={filters.createdFrom}
+                  onValueChange={(value) => updateDateFilter("createdFrom", value)}
+                  placeholder="Fecha inicial"
+                  disabledDates={
+                    filters.createdTo ? { after: parseISO(filters.createdTo) } : undefined
+                  }
+                  buttonClassName="max-w-68"
+                />
+              </Field>
+
+              <Field orientation="horizontal">
+                <FieldLabel htmlFor="audit-created-to">Hasta</FieldLabel>
+                <DatePicker
+                  id="audit-created-to"
+                  value={filters.createdTo}
+                  onValueChange={(value) => updateDateFilter("createdTo", value)}
+                  placeholder="Fecha final"
+                  disabledDates={
+                    filters.createdFrom ? { before: parseISO(filters.createdFrom) } : undefined
+                  }
+                  buttonClassName="max-w-70"
+                />
+              </Field>
+            </FieldGroup>
+          </PopoverContent>
+        </Popover>
       </div>
-    </form>
+    </section>
   );
 }
