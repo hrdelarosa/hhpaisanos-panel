@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { USER_CONSTRAINTS } from '@hhpaisanos/shared';
 import {
   IsNotEmpty,
   IsString,
@@ -13,15 +14,15 @@ export class CreateUserDto {
   @IsString()
   @ApiProperty({
     example: 'enlace.guerrero',
-    minLength: 3,
-    maxLength: 50,
+    minLength: USER_CONSTRAINTS.username.minLength,
+    maxLength: USER_CONSTRAINTS.username.maxLength,
   })
   @Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? normalizeUsername(value) : value,
   )
   @IsNotEmpty()
-  @MinLength(3)
-  @MaxLength(50)
+  @MinLength(USER_CONSTRAINTS.username.minLength)
+  @MaxLength(USER_CONSTRAINTS.username.maxLength)
   @Matches(/^[a-z0-9._-]+$/, {
     message:
       'username solo puede contener letras, números, puntos, guiones y guiones bajos',
@@ -31,25 +32,25 @@ export class CreateUserDto {
   @IsString()
   @ApiProperty({
     example: 'Enlace Guerrero',
-    minLength: 3,
-    maxLength: 150,
+    minLength: USER_CONSTRAINTS.fullName.minLength,
+    maxLength: USER_CONSTRAINTS.fullName.maxLength,
   })
   @Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? value.trim() : value,
   )
   @IsNotEmpty()
-  @MinLength(3)
-  @MaxLength(150)
+  @MinLength(USER_CONSTRAINTS.fullName.minLength)
+  @MaxLength(USER_CONSTRAINTS.fullName.maxLength)
   fullName!: string;
 
   @IsString()
   @ApiProperty({
-    minLength: 15,
-    maxLength: 128,
+    minLength: USER_CONSTRAINTS.createPassword.minLength,
+    maxLength: USER_CONSTRAINTS.createPassword.maxLength,
     writeOnly: true,
   })
   @IsNotEmpty()
-  @MinLength(15)
-  @MaxLength(128)
+  @MinLength(USER_CONSTRAINTS.createPassword.minLength)
+  @MaxLength(USER_CONSTRAINTS.createPassword.maxLength)
   password!: string;
 }

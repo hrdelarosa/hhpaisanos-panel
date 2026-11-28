@@ -1,4 +1,4 @@
-import type { PaginatedResponse } from '@hhpaisanos/shared';
+import type { PageResult } from '../../../common/types/page-result.type';
 import type { NewOperationRow, OperationRow } from '../../../database/schema';
 import type { DatabaseExecutor } from '../../../database/types/database.types';
 import type { ListOperationsQueryDto } from '../dto/operations.dto';
@@ -6,7 +6,7 @@ import type { ListOperationsQueryDto } from '../dto/operations.dto';
 export abstract class OperationsRepository {
   abstract findAll(
     query: ListOperationsQueryDto,
-  ): Promise<PaginatedResponse<OperationRow>>;
+  ): Promise<PageResult<OperationRow>>;
   abstract findById(
     id: string,
     db?: DatabaseExecutor,

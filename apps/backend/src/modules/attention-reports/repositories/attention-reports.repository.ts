@@ -1,4 +1,4 @@
-import type { PaginatedResponse } from '@hhpaisanos/shared';
+import type { PageResult } from '../../../common/types/page-result.type';
 import type {
   AttentionConceptRow,
   AttentionReportRow,
@@ -14,7 +14,7 @@ import type {
 export abstract class AttentionReportsRepository {
   abstract findAll(
     query: ListAttentionReportsQueryDto,
-  ): Promise<PaginatedResponse<AttentionReportModel>>;
+  ): Promise<PageResult<AttentionReportModel>>;
   abstract findById(
     id: string,
     db?: DatabaseExecutor,

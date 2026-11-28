@@ -1,4 +1,4 @@
-import type { PaginatedResponse } from '@hhpaisanos/shared';
+import type { PageResult } from '../../../common/types/page-result.type';
 import type { ActivePageQueryDto } from '../../../common/dto/active-page-query.dto';
 import type {
   AttentionConceptRow,
@@ -9,7 +9,7 @@ import type { DatabaseExecutor } from '../../../database/types/database.types';
 export abstract class AttentionConceptsRepository {
   abstract findAll(
     query: ActivePageQueryDto,
-  ): Promise<PaginatedResponse<AttentionConceptRow>>;
+  ): Promise<PageResult<AttentionConceptRow>>;
 
   abstract findById(
     id: string,

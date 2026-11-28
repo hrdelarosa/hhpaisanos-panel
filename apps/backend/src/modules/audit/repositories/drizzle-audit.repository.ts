@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { and, desc, eq, gte, lte } from 'drizzle-orm';
+import { and, desc, eq, getTableColumns, gte, lte } from 'drizzle-orm';
 import { DatabaseService } from '../../../database/database.service';
 import { auditLogs, type NewAuditLogRow } from '../../../database/schema';
+import { users } from '../../../database/schema/access/users.schema';
 import type { DatabaseExecutor } from '../../../database/types/database.types';
 import type { ListAuditQueryDto } from '../dto/list-audit-query.dto';
 import { AuditRepository } from './audit.repository';
@@ -33,8 +34,12 @@ export class DrizzleAuditRepository implements AuditRepository {
       createdTo ? lte(auditLogs.createdAt, createdTo) : undefined,
     );
     const items = await db
-      .select()
+      .select({
+        ...getTableColumns(auditLogs),
+        actor: { id: users.id, username: users.username, fullName: users.fullName },
+      })
       .from(auditLogs)
+      .leftJoin(users, eq(auditLogs.userId, users.id))
       .where(where)
       .orderBy(desc(auditLogs.createdAt), desc(auditLogs.id))
       .limit(limit)
@@ -45,8 +50,12 @@ export class DrizzleAuditRepository implements AuditRepository {
 
   async findById(id: string) {
     const [row] = await this.databaseService.db
-      .select()
+      .select({
+        ...getTableColumns(auditLogs),
+        actor: { id: users.id, username: users.username, fullName: users.fullName },
+      })
       .from(auditLogs)
+      .leftJoin(users, eq(auditLogs.userId, users.id))
       .where(eq(auditLogs.id, id))
       .limit(1);
     return row ?? null;

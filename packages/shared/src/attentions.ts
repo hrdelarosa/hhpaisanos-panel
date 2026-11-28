@@ -9,6 +9,9 @@ export interface AttentionConceptResponse {
   createdAt: string;
   updatedAt: string;
 }
+export type AttentionConceptsResponse = import('./common').PaginatedResponse<AttentionConceptResponse>;
+export type CreateAttentionConceptRequest = Pick<AttentionConceptResponse, 'code' | 'name' | 'displayOrder'> & Partial<Pick<AttentionConceptResponse, 'description' | 'requiresDescription' | 'isActive'>>;
+export type UpdateAttentionConceptRequest = Partial<CreateAttentionConceptRequest>;
 
 export interface AttentionReportDetailResponse {
   conceptId: string;
@@ -27,3 +30,7 @@ export interface AttentionReportResponse {
   createdAt: string;
   updatedAt: string;
 }
+export type AttentionReportsResponse = import('./common').PaginatedResponse<AttentionReportResponse>;
+export type AttentionReportDetailRequest = AttentionReportDetailResponse;
+export type CreateAttentionReportRequest = Pick<AttentionReportResponse, 'assignmentId' | 'reportDate' | 'details'> & Partial<Pick<AttentionReportResponse, 'notes'>>;
+export type UpdateAttentionReportRequest = Partial<CreateAttentionReportRequest>;

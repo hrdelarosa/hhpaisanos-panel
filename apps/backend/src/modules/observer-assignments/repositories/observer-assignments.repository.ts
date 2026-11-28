@@ -1,4 +1,4 @@
-import type { PaginatedResponse } from '@hhpaisanos/shared';
+import type { PageResult } from '../../../common/types/page-result.type';
 import type {
   NewObserverAssignmentRow,
   ObserverAssignmentRow,
@@ -14,7 +14,7 @@ export type AssignmentPeriod = Pick<
 export abstract class ObserverAssignmentsRepository {
   abstract findAll(
     query: ListObserverAssignmentsQueryDto,
-  ): Promise<PaginatedResponse<ObserverAssignmentRow>>;
+  ): Promise<PageResult<ObserverAssignmentRow>>;
   abstract findById(
     id: string,
     db?: DatabaseExecutor,

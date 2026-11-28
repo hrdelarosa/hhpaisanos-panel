@@ -95,7 +95,30 @@ describe('Panel API (e2e)', () => {
       .set('Cookie', otherCookie)
       .query({ search: 'segundo', isActive: true, page: 1, limit: 1 })
       .expect(200);
-    expect(page.body).toMatchObject({ total: 1, items: [{ id: other.id }] });
+    expect(page.body).toMatchObject({
+      meta: { total: 1 },
+      items: [{ id: other.id }],
+    });
+    await client
+      .get('/api/users')
+      .set('Cookie', otherCookie)
+      .query({ page: 1_000_001 })
+      .expect(400);
+    await client
+      .get('/api/users')
+      .set('Cookie', otherCookie)
+      .query({ limit: 101 })
+      .expect(400);
+    await client
+      .post('/api/users')
+      .set('Cookie', otherCookie)
+      .send({
+        username: 'tercer.usuario',
+        fullName: 'Tercer Usuario',
+        password,
+        isActive: false,
+      })
+      .expect(400);
     await client
       .patch(`/api/users/${owner.id}`)
       .set('Cookie', otherCookie)
@@ -107,7 +130,7 @@ describe('Panel API (e2e)', () => {
       .query({ action: 'USER_UPDATED', entityId: owner.id })
       .expect(200);
     const audit = res.body as PaginatedResponse<AuditLogResponse>;
-    expect(audit.total).toBe(1);
+    expect(audit.meta.total).toBe(1);
     expect(audit.items[0]).toMatchObject({
       entityId: owner.id,
       userId: other.id,
@@ -233,6 +256,25 @@ describe('Panel API (e2e)', () => {
         { conceptId: concept.id, quantity: 3, description: 'Orientación' },
       ],
     });
+    const concurrentDuplicates = await Promise.all(
+      [1, 2].map(() =>
+        client
+          .post('/api/attention-reports')
+          .set('Cookie', cookie)
+          .send({ ...reportData, reportDate: '2026-12-12', details: [] }),
+      ),
+    );
+    expect(concurrentDuplicates.map(({ status }) => status).sort()).toEqual([
+      201,
+      409,
+    ]);
+    const duplicateWinner = concurrentDuplicates.find(
+      ({ status }) => status === 201,
+    );
+    await client
+      .delete(`/api/attention-reports/${duplicateWinner!.body.id}`)
+      .set('Cookie', cookie)
+      .expect(204);
     const second = await create<AttentionReportResponse>('attention-reports', {
       ...reportData,
       reportDate: '2026-12-11',
@@ -288,14 +330,17 @@ describe('Panel API (e2e)', () => {
         dateTo: '2026-12-31',
       })
       .expect(200);
-    expect(reports.body).toMatchObject({ total: 1, items: [{ id: first.id }] });
+    expect(reports.body).toMatchObject({
+      meta: { total: 1 },
+      items: [{ id: first.id }],
+    });
     const logs = await client
       .get('/api/audit')
       .set('Cookie', cookie)
       .query({ action: 'REPORT_DELETED', entityId: second.id })
       .expect(200);
     expect(logs.body).toMatchObject({
-      total: 1,
+      meta: { total: 1 },
       items: [{ oldValues: { id: second.id } }],
     });
     await client

@@ -1,4 +1,4 @@
-import type { PaginatedResponse } from '@hhpaisanos/shared';
+import type { PageResult } from '../../../common/types/page-result.type';
 import type { DatabaseExecutor } from '../../../database/types/database.types';
 import type { ListUsersQueryDto } from '../dto/list-users-query.dto';
 import type { UserModel, UserWithPasswordModel } from '../models/user.model';
@@ -7,7 +7,7 @@ import type { CreateUserInput, UpdateUserInput } from '../types/users.types';
 export abstract class UsersRepository {
   abstract findAll(
     query: ListUsersQueryDto,
-  ): Promise<PaginatedResponse<UserModel>>;
+  ): Promise<PageResult<UserModel>>;
 
   abstract findById(
     id: string,

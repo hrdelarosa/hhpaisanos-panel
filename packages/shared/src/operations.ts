@@ -14,6 +14,10 @@ export interface OperationResponse {
   updatedAt: string;
 }
 
+export type OperationsResponse = import('./common').PaginatedResponse<OperationResponse>;
+export type CreateOperationRequest = Pick<OperationResponse, 'season' | 'year' | 'startDate' | 'endDate'>;
+export type UpdateOperationRequest = Partial<CreateOperationRequest>;
+
 export interface AttentionModuleResponse {
   id: string;
   name: string;
@@ -23,6 +27,9 @@ export interface AttentionModuleResponse {
   createdAt: string;
   updatedAt: string;
 }
+export type AttentionModulesResponse = import('./common').PaginatedResponse<AttentionModuleResponse>;
+export type CreateAttentionModuleRequest = Pick<AttentionModuleResponse, 'name' | 'municipality'> & Partial<Pick<AttentionModuleResponse, 'location' | 'isActive'>>;
+export type UpdateAttentionModuleRequest = Partial<CreateAttentionModuleRequest>;
 
 export interface ObserverResponse {
   id: string;
@@ -33,6 +40,9 @@ export interface ObserverResponse {
   createdAt: string;
   updatedAt: string;
 }
+export type ObserversResponse = import('./common').PaginatedResponse<ObserverResponse>;
+export type CreateObserverRequest = Pick<ObserverResponse, 'firstName' | 'paternalLastName'> & Partial<Pick<ObserverResponse, 'maternalLastName' | 'isActive'>>;
+export type UpdateObserverRequest = Partial<CreateObserverRequest>;
 
 export interface ObserverAssignmentResponse {
   id: string;
@@ -44,3 +54,6 @@ export interface ObserverAssignmentResponse {
   createdAt: string;
   updatedAt: string;
 }
+export type ObserverAssignmentsResponse = import('./common').PaginatedResponse<ObserverAssignmentResponse>;
+export type CreateObserverAssignmentRequest = Pick<ObserverAssignmentResponse, 'observerId' | 'operationId' | 'moduleId' | 'startDate'> & Partial<Pick<ObserverAssignmentResponse, 'endDate'>>;
+export type UpdateObserverAssignmentRequest = Partial<CreateObserverAssignmentRequest>;

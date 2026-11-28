@@ -1,4 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
+import { USER_CONSTRAINTS } from '@hhpaisanos/shared';
 import {
   IsNotEmpty,
   IsString,
@@ -14,16 +15,16 @@ export class UpdateUserDto {
   @ValidateIf((_object: unknown, value: unknown) => value !== undefined)
   @ApiPropertyOptional({
     example: 'enlace.guerrero',
-    minLength: 3,
-    maxLength: 50,
+    minLength: USER_CONSTRAINTS.username.minLength,
+    maxLength: USER_CONSTRAINTS.username.maxLength,
   })
   @IsString()
   @Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? normalizeUsername(value) : value,
   )
   @IsNotEmpty()
-  @MinLength(3)
-  @MaxLength(50)
+  @MinLength(USER_CONSTRAINTS.username.minLength)
+  @MaxLength(USER_CONSTRAINTS.username.maxLength)
   @Matches(/^[a-z0-9._-]+$/, {
     message:
       'username solo puede contener letras, números, puntos, guiones y guiones bajos',
@@ -32,15 +33,15 @@ export class UpdateUserDto {
 
   @ValidateIf((_object: unknown, value: unknown) => value !== undefined)
   @ApiPropertyOptional({
-    minLength: 3,
-    maxLength: 150,
+    minLength: USER_CONSTRAINTS.fullName.minLength,
+    maxLength: USER_CONSTRAINTS.fullName.maxLength,
   })
   @IsString()
   @Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? value.trim() : value,
   )
   @IsNotEmpty()
-  @MinLength(3)
-  @MaxLength(150)
+  @MinLength(USER_CONSTRAINTS.fullName.minLength)
+  @MaxLength(USER_CONSTRAINTS.fullName.maxLength)
   fullName?: string;
 }
