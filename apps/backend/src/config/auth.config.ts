@@ -6,7 +6,10 @@ export default registerAs(AUTH_CONFIG_KEY, () => ({
   sessionCookieName: process.env.SESSION_COOKIE_NAME || 'paisanos_session',
   sessionIdleMinutes: Number(process.env.SESSION_IDLE_MINUTES || 30),
   sessionAbsoluteMinutes: Number(process.env.SESSION_ABSOLUTE_MINUTES || 600),
-  frontendOrigin: process.env.FRONTEND_ORIGIN || 'http://localhost:5173',
+  frontendOrigin:
+    process.env.FRONTEND_ORIGIN ||
+    process.env.RENDER_EXTERNAL_URL ||
+    'http://localhost:5173',
   secureCookie:
     process.env.SESSION_COOKIE_SECURE !== undefined
       ? process.env.SESSION_COOKIE_SECURE === 'true'

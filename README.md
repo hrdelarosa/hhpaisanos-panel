@@ -18,6 +18,8 @@ El frontend se abre en `http://localhost:5173` y su proxy envía `/api` al backe
 
 Si el backend local escucha en otro puerto, define `API_PROXY_TARGET` en `apps/frontend/.env`. Si la API se sirve en otro origen del mismo sitio, define `VITE_API_URL` antes de compilar y ajusta `FRONTEND_ORIGIN` en el backend al origen del frontend.
 
+Para publicar el panel y la API en un solo servicio, consulta la [guía de despliegue en Render con Turso](docs/despliegue-render.md).
+
 La configuración de ejemplo usa una base local en `apps/backend/local.db`. Si configuras una base remota, define también `DATABASE_AUTH_TOKEN`.
 
 Para cargar el catálogo inicial ejecuta `vp run db:seed`. Configura las variables `INITIAL_USER_*` en `apps/backend/.env` y ejecuta `vp run backend#db:provision-user` para crear la primera cuenta.
