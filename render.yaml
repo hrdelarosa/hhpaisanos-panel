@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: hhpaisanos-panel
+    runtime: node
+    plan: free
+    buildCommand: npm install --global pnpm@12.21.0 && pnpm install --frozen-lockfile --prod=false && pnpm run build
+    startCommand: pnpm --filter backend start:prod
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: '24.18.0'
+      - key: NODE_ENV
+        value: production
+      - key: SKIP_INSTALL_DEPS
+        value: 'true'
+      - key: FRONTEND_DIST_DIR
+        value: ../frontend/dist
+      - key: VITE_API_URL
+        value: /api
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_AUTH_TOKEN
+        sync: false
