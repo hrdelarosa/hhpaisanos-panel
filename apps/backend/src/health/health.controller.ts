@@ -1,4 +1,5 @@
 import { Controller, Get } from '@nestjs/common';
+import { SkipThrottle } from '@nestjs/throttler';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import {
   HEALTH_SERVICE_NAME,
@@ -9,6 +10,7 @@ import { Public } from '../common/decorators/public.decorator';
 @Controller('health')
 @ApiTags('Health')
 @Public()
+@SkipThrottle()
 export class HealthController {
   @Get()
   @ApiOperation({ summary: 'Comprobar el estado del servicio' })
